@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لعبة العربيات</title>
+<style>
+body{margin:0;background:#222;display:flex;flex-direction:column;align-items:center;color:#fff;font-family:sans-serif}
+canvas{background:#444;border:3px solid #fff;max-width:100%;touch-action:none}
+</style>
+</head>
+<body>
+<h2 id="s">النقاط: 0</h2>
+<canvas id="c" width="300" height="500"></canvas>
+<p>الأسهم أو المس الشاشة للتحرك</p>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");
+let car,enemies,score,speed,over,keys={};
+function start(){car={x:135,y:430,w:30,h:50};enemies=[];score=0;speed=3;over=false;}
+start();
+document.onkeydown=e=>{keys[e.key]=true;if(over)start();};
+document.onkeyup=e=>keys[e.key]=false;
+c.addEventListener("touchmove",e=>{
+ let r=c.getBoundingClientRect();
+ car.x=(e.touches[0].clientX-r.left)*300/r.width-15;
+});
+c.addEventListener("touchstart",()=>{if(over)start();});
+function loop(){
+ x.clearRect(0,0,300,500);
+ if(!over){
+  if(keys.ArrowLeft)car.x-=5;
+  if(keys.ArrowRight)car.x+=5;
+  car.x=Math.max(0,Math.min(270,car.x));
+  if(Math.random()<0.02+score/20000)
+   enemies.push({x:Math.random()*270,y:-50,w:30,h:50});
+  enemies.forEach(e=>{
+   e.y+=speed;
+   if(e.x<car.x+car.w&&e.x+e.w>car.x&&e.y<car.y+car.h&&e.y+e.h>car.y)over=true;
+  });
+  enemies=enemies.filter(e=>e.y<500);
+  score++;speed=3+score/500;
+  document.getElementById("s").innerText="النقاط: "+Math.floor(score/10);
+ }
+ x.fillStyle="#0f0";x.fillRect(car.x,car.y,car.w,car.h);
+ x.fillStyle="#f33";
+ enemies.forEach(e=>x.fillRect(e.x,e.y,e.w,e.h));
+ if(over){
+  x.fillStyle="#fff";x.font="28px sans-serif";
+  x.fillText("خسرت! المس للإعادة",30,250);
+ }
+ requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
